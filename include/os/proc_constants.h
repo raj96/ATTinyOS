@@ -1,0 +1,7 @@
+#ifndef PROC_CONSTANTS_H
+#define PROC_CONSTANTS_H
+
+#define PROCESS_NUM 2
+#define STACK_SZ_PER_PROCESS 64
+
+#endif

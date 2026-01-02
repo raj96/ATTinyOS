@@ -1,48 +1,40 @@
-PROJECT=ATTinyOS
+PROJECT=cpos
+CC=avr-gcc
+IFLAGS=-Iinclude
+CFLAGS=-g -Os -mmcu=atmega328p -nostartfiles -nostdlib -ffreestanding -std=gnu23
+LFLAGS=
+AS=avr-as
+AFLAGS=-mmcu=atmega328p
 
-AS=@avr-as -mmcu=avr25
-CC=@avr-gcc
-CFLAGS=-Wall -Werror -O2 -mmcu=avr25 -nostartfiles -nostdlib
-IFLAGS=-I os/include
-LFLAGS=-T link.ld -Xlinker -Map -Xlinker $(PROJECT).map
+OBJS=vectors.o
+OBJS+=init.o
+OBJS+=main.o
+OBJS+=lib/dev.o
+OBJS+=lib/drivers/usart.o
+OBJS+=lib/devices/console.o
+OBJS+=lib/drivers/timer0.o
+OBJS+=lib/os/process.o
+OBJS+=lib/os/isr_proc_switch.o
 
-MCN=/home/raja/.local/bin/micronucleus
-
-OBJS=entry.o
-OBJS+=vectors.o
-OBJS+=os/kmain.o
-OBJS+=os/lib/scheduler/tasker.o
-OBJS+=os/lib/scheduler/switch.o
-OBJS+=os/lib/drivers/proto/i2c.o
-OBJS+=os/lib/drivers/device/ssd1306.o
+debug:
+	@echo "Building in debug mode..."
+	$(MAKE) CFLAGS="$(CFLAGS) -DDEBUG" $(PROJECT).elf
 
 $(PROJECT).elf: $(OBJS)
-	@echo "Emmiting ELF $@"
-	$(CC) $(CFLAGS) $(LFLAGS) $^ -o $(PROJECT).elf
-	@echo "Done"
+	$(CC) $(CFLAGS) $^ -lgcc -o $@
 
-flash: $(PROJECT).elf
-	avr-objcopy -O ihex $(PROJECT).elf $(PROJECT).hex
-	$(MCN) --no-ansi --run --timeout 30 $(PROJECT).hex
+%.o: %.c
+	$(CC) -c $(IFLAGS) $(LFLAGS) $(CFLAGS) $< -o $@
 
-info:
-	avr-size --mcu=attiny85 -C $(PROJECT).elf
+%.o: %.s
+	$(CC) -c $(LFLAGS) $(CFLAGS) $(IFLAGS) $< -o $@
 
+.PHONY:
 clean:
 	rm -f $(OBJS)
 	rm -f $(PROJECT).elf
-	rm -f $(PROJECT).hex
-	rm -f $(PROJECT).s
-	rm -f $(PROJECT).map
 
-dump:
-	avr-objdump -D $(PROJECT).elf > $(PROJECT).s
+.PHONY:
+run: $(PROJECT).elf
+	simavr -f 16000000 -m atmega328p $<
 
-%.o: %.c
-	@echo "Building $@"
-	$(CC) $(IFLAGS) $(CFLAGS) -c $< -o $@
-
-lib/%.o: include/%.h
-
-%.o: %.s
-	$(AS) $< -o $@

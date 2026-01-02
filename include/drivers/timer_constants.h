@@ -1,0 +1,19 @@
+#ifndef TIMER_CONSTANTS_H
+#define TIMER_CONSTANTS_H
+
+#define TIMER_CMODE_NPWM_OFF	0
+#define TIMER_CMODE_NPWM_TOGGLE	1
+#define TIMER_CMODE_NPWM_CLEAR	2
+#define TIMER_CMODE_NPWM_SET	3
+
+#define TIMER_PSC_OFF	0
+#define TIMER_PSC_1		1
+#define TIMER_PSC_8		2
+#define TIMER_PSC_64	3
+#define TIMER_PSC_256	4
+#define TIMER_PSC_1024	5
+#define TIMER_PSC_FALL	6
+#define TIMER_PSC_RISE	7
+
+
+#endif

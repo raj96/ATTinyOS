@@ -1,2 +1,2 @@
-*.o
-ATTinyOS.*
+**/*.o
+*.elf
